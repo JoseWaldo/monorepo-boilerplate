@@ -136,7 +136,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build & push backend
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: apps/backend/dockerfile
@@ -144,7 +144,7 @@ jobs:
           tags: ${{ steps.owner.outputs.backend }}:${{ steps.tags.outputs.env_tag }},${{ steps.owner.outputs.backend }}:${{ github.sha }}
 
       - name: Build & push frontend
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: apps/frontend/dockerfile
