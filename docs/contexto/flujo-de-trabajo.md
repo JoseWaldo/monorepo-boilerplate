@@ -8,11 +8,19 @@
 3. bun run generate       # en apps/backend (si cambiaste schema.prisma)
 4. bun run dev           # levanta ambos apps con Turborepo
 5. Editar codigo
-6. bun run lint          # verificar que pasa (oxlint + tsc --noEmit)
-7. bun run build         # verificar build de ambos apps
-8. git commit
-9. git push
+6. bun run test          # ejecutar tests
+7. bun run lint          # verificar que pasa (oxlint + tsc --noEmit)
+8. bun run build         # verificar build de ambos apps
+9. git commit
+10. git push
 ```
+
+Al hacer `git commit`, los hooks de Husky ejecutan automaticamente:
+
+1. **pre-commit:** `lint-staged` corre oxlint y prettier solo en los archivos staged
+2. **commit-msg:** valida que el mensaje tenga prefijo correcto (`feat:`, `fix:`, `chore:`, etc.)
+
+Si algun check falla, el commit se cancela. Corregi los errores y volve a commitear.
 
 ## Donde corre cada cosa en desarrollo local
 
@@ -26,6 +34,9 @@
 ## Checklist de "terminado"
 
 - [ ] `bun run lint` pasa sin errores
+- [ ] `bun run format:check` pasa sin errores
+- [ ] `bun run typecheck` pasa sin errores
+- [ ] `bun run test` pasa sin errores
 - [ ] `bun run build` pasa sin errores
 - [ ] Probado manualmente en local con `bun run dev`
 - [ ] La UI nueva sigue el DESIGN.md

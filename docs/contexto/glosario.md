@@ -22,12 +22,17 @@
 | Better Auth | Libreria de autenticacion self-hosted. Maneja sesiones, OAuth, email magic links. |
 | Vite | Build tool y dev server para frontend. Hot Module Replacement nativo. |
 | Oxlint | Linter rapido para JavaScript/TypeScript escrito en Rust. Alternativa a ESLint. |
+| Prettier | Formateador de codigo opinionado. Mantiene consistencia de estilo automaticamente. |
+| Vitest | Framework de testing compatible con Vite y Bun. API similar a Jest. |
 | TanStack Router | Router para React con type safety, file-based routing y data loading. |
 | TanStack Query | Libreria de data fetching y cache. Maneja estados de carga, error, refetch. |
 | Jotai | State management minimalista para React. Atoms atomicos componibles. |
 | Tailwind | Framework CSS utility-first. Estilos via clases atomicas. |
 | Zod | Libreria de validacion de schemas para TypeScript. Tipos inferidos desde schemas runtime. |
 | Docker Compose | Herramienta para definir y ejecutar aplicaciones multi-contenedor. |
+| Husky | Herramienta que ejecuta scripts en hooks de Git (pre-commit, commit-msg). |
+| lint-staged | Ejecuta linters solo sobre los archivos staged en Git, haciendo los pre-commit hooks rapidos. |
+| Pino | Logger JSON estructurado para Node.js/Bun. El mas rapido del ecosistema. |
 
 ## Dominio del proyecto
 

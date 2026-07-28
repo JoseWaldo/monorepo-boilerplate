@@ -62,9 +62,15 @@ shared/              → Codigo compartido entre modulos
 
 ## Tests
 
-[PENDIENTE: No hay tests en el proyecto. No se ha definido framework ni convencion.]
+El proyecto usa **Vitest** como framework unico de testing para backend y frontend. Ver [TESTING.md](../../TESTING.md) para el estandar completo.
+
+- Archivos: `*.test.ts` (backend) y `*.test.tsx` (frontend) dentro de directorios `__tests__/`
+- Idioma: español para descripciones de `describe` e `it`
+- Cobertura minima: 80% de lineas
 
 ## Estilo de codigo
 
-- **Frontend:** TypeScript strict mode. Path alias `@/*` → `./src/*`. Linting con oxlint.
-- **Backend:** TypeScript. Path alias `@/*` → `./src/*`. Linting con `tsc --noEmit`.
+- **Ambos apps:** TypeScript strict mode. Path alias `@/*` → `./src/*`.
+- **Linting:** oxlint para ambos apps. Backend adicionalmente usa `tsc --noEmit` para verificacion de tipos.
+- **Formateo:** Prettier con `.prettierrc` en raiz (single quotes, trailing commas, 100 print width).
+- **Editor:** `.editorconfig` en raiz (charset utf-8, indent 2 spaces, lf).

@@ -20,10 +20,16 @@ boilerplate/
 ├── apps/
 │   ├── frontend/     # React PWA (TanStack Router/Query, Jotai)
 │   └── backend/      # Hono API con patron modules/ por feature
-├── docs/contexto/    # Documentacion del proyecto
+├── packages/         # Paquetes compartidos (libs, tipos, utilidades)
+├── docs/
+│   ├── contexto/     # Documentacion del proyecto
+│   └── plans/        # Planes de mejora y checklist
+├── .github/          # CI/CD y templates
+├── .husky/           # Git hooks (pre-commit, commit-msg)
+├── .opencode/        # Skills de OpenCode (prisma-schema)
 ├── docker-compose.yml
 ├── turbo.json
-└── .github/workflows/ci.yml
+└── LICENSE
 ```
 
 ## Requisitos
@@ -50,7 +56,10 @@ bun run dev             # levanta frontend + backend
 | `bun run dev` | Levanta ambos apps con Turborepo |
 | `bun run build` | Build de produccion |
 | `bun run lint` | Linting (oxlint + tsc) |
+| `bun run format` | Formateo con Prettier |
+| `bun run format:check` | Verifica formateo (CI) |
 | `bun run typecheck` | Verificacion de tipos |
+| `bun run test` | Ejecuta tests con Vitest |
 
 ### Backend
 
@@ -61,6 +70,13 @@ bun run dev             # levanta frontend + backend
 | `bun run db:deploy` | Aplica migraciones en produccion |
 | `bun run db:seed` | Ejecuta seeds (SPs + datos) |
 | `bun run db:studio` | Prisma Studio en `localhost:5555` |
+
+### Git hooks
+
+Los hooks de Husky se ejecutan automaticamente al hacer commit:
+
+- **pre-commit:** oxlint + prettier en archivos staged
+- **commit-msg:** valida formato `feat:`, `fix:`, `chore:`, etc.
 
 ## Docker
 
@@ -78,13 +94,20 @@ docker compose down
 
 ## Documentacion
 
+- [CONTEXT](CONTEXT.md) — Historias de usuario, stack, rutas API, roadmap
 - [Arquitectura](docs/contexto/arquitectura.md)
 - [Convenciones](docs/contexto/convenciones.md)
 - [Decisiones tecnicas](docs/contexto/decisiones.md)
 - [Flujo de trabajo](docs/contexto/flujo-de-trabajo.md)
 - [Errores conocidos](docs/contexto/errores-conocidos.md)
 - [Glosario](docs/contexto/glosario.md)
+- [Testing](docs/TESTING.md) — Estandar de testing con Vitest
+- [Design](DESIGN.md) — Sistema de diseno y tokens
 
 ## CI/CD
 
-Push a `main` o `dev` dispara el pipeline: lint → build Docker → push a ghcr.io → deploy automático.
+Push a `main` o `dev` dispara el pipeline: lint → format check → test → build Docker → push a ghcr.io → deploy automatico.
+
+## Licencia
+
+MIT — ver [LICENSE](LICENSE).

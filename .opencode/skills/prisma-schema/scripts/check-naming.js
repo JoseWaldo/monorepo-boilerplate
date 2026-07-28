@@ -1,111 +1,85 @@
-#!/usr/bin/env node
-/**
- * check-naming.js
- *
- * Chequeo rápido de convenciones de naming para schema.prisma:
- *   - Todo `model` debe tener `@@map("tbl_...")`
- *   - Todo `enum` debe llamarse `Enum_<PascalCase>`
- *   - Todo campo compuesto (más de una palabra en camelCase) debe tener `@map("snake_case")`
- *
- * Uso:
- *   node scripts/check-naming.js prisma/schema/schema.prisma
- *
- * Exit code 0 si no hay problemas, 1 si encuentra alguno (útil para CI).
- */
+const fs = require("node:fs");
+const path = require("node:path");
 
-const fs = require("fs");
-const path = require("path");
+const schemaPath = process.argv[2];
 
-const filePath = process.argv[2];
-
-if (!filePath) {
-  console.error("Uso: node scripts/check-naming.js <ruta-al-schema.prisma>");
-  process.exit(2);
-}
-
-const absPath = path.resolve(filePath);
-if (!fs.existsSync(absPath)) {
-  console.error(`No se encontró el archivo: ${absPath}`);
-  process.exit(2);
-}
-
-const content = fs.readFileSync(absPath, "utf8");
-
-// Modelos heredados de Better Auth: excepción histórica, no requieren prefijo tbl_
-const LEGACY_MODELS = new Set([
-  "user",
-  "session",
-  "account",
-  "role",
-  "casbin_rule",
-]);
-
-const issues = [];
-
-// --- Extraer bloques de "model X { ... }" ---
-const modelRegex = /model\s+(\w+)\s*\{([^}]*)\}/gs;
-let match;
-
-while ((match = modelRegex.exec(content)) !== null) {
-  const [, modelName, body] = match;
-
-  const mapMatch = body.match(/@@map\("([^"]+)"\)/);
-
-  if (!mapMatch) {
-    issues.push(
-      `Modelo "${modelName}": falta @@map(...). Todo modelo nuevo debe declarar su nombre físico de tabla.`,
-    );
-  } else {
-    const physicalName = mapMatch[1];
-    const isLegacy = LEGACY_MODELS.has(physicalName);
-    if (!isLegacy && !physicalName.startsWith("tbl_")) {
-      issues.push(
-        `Modelo "${modelName}": @@map("${physicalName}") no tiene el prefijo "tbl_" esperado.`,
-      );
-    }
-  }
-
-  // --- Chequear campos compuestos sin @map ---
-  const fieldLines = body
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean);
-  for (const line of fieldLines) {
-    // Ignorar líneas de directivas de bloque (@@...) y comentarios
-    if (line.startsWith("@@") || line.startsWith("//")) continue;
-
-    const fieldMatch = line.match(/^(\w+)\s+/);
-    if (!fieldMatch) continue;
-
-    const fieldName = fieldMatch[1];
-    const isComposite = /[a-z][A-Z]/.test(fieldName); // heurística: camelCase = más de una palabra
-    const hasMap = /@map\("/.test(line);
-
-    if (isComposite && !hasMap) {
-      issues.push(
-        `Modelo "${modelName}", campo "${fieldName}": es compuesto (camelCase) pero no tiene @map("snake_case").`,
-      );
-    }
-  }
-}
-
-// --- Extraer enums y chequear prefijo Enum_ ---
-const enumRegex = /enum\s+(\w+)\s*\{/g;
-while ((match = enumRegex.exec(content)) !== null) {
-  const [, enumName] = match;
-  if (!enumName.startsWith("Enum_")) {
-    issues.push(
-      `Enum "${enumName}": no tiene el prefijo "Enum_" esperado (ej. Enum_RoleName).`,
-    );
-  }
-}
-
-// --- Reporte ---
-if (issues.length === 0) {
-  console.log("✅ Sin problemas de naming detectados.");
-  process.exit(0);
-} else {
-  console.log(`⚠️  ${issues.length} problema(s) de naming encontrados:\n`);
-  issues.forEach((issue, i) => console.log(`${i + 1}. ${issue}`));
+if (!schemaPath) {
+  console.error("Uso: node check-naming.js <ruta/schema.prisma>");
   process.exit(1);
 }
+
+const content = fs.readFileSync(path.resolve(schemaPath), "utf-8");
+const lines = content.split("\n");
+
+const errors = [];
+const models = {};
+let currentModel = null;
+let currentModelLines = [];
+
+function isCompoundName(name) {
+  return name.includes("_") || /[A-Z]/.test(name) && /[a-z]/.test(name) && name !== name.toUpperCase();
+}
+
+for (let i = 0; i < lines.length; i++) {
+  const line = lines[i].trim();
+
+  const modelMatch = line.match(/^model\s+(\w+)/);
+  if (modelMatch) {
+    currentModel = modelMatch[1];
+    currentModelLines = [line];
+    models[currentModel] = { line: i + 1, hasMap: false, columns: [] };
+    continue;
+  }
+
+  if (currentModel) {
+    currentModelLines.push(line);
+
+    const mapMatch = line.match(/^\s*@@map\("(\w+)"\)/);
+    if (mapMatch) {
+      models[currentModel].hasMap = true;
+      const tableName = mapMatch[1];
+      if (!tableName.startsWith("tbl_")) {
+        errors.push(`Linea ${i + 1}: La tabla '${tableName}' no usa prefijo 'tbl_' en @@map`);
+      }
+    }
+
+    const fieldMatch = line.match(/^\s*(\w+)\s+\w+/);
+    if (fieldMatch && !line.includes("@@") && !line.includes("@id") && !line.includes("@default")) {
+      const fieldName = fieldMatch[1];
+      const hasMap = line.includes("@map(");
+
+      if (isCompoundName(fieldName) && !hasMap) {
+        errors.push(
+          `Linea ${i + 1}: La columna '${fieldName}' en modelo '${currentModel}' es compuesta pero no tiene @map("snake_case")`,
+        );
+      }
+    }
+
+    if (line === "}" || (line.startsWith("}") && lines[i + 1] && !lines[i + 1].trim().startsWith("model"))) {
+      currentModel = null;
+      currentModelLines = [];
+    }
+  }
+
+  const enumMatch = line.match(/^enum\s+(\w+)/);
+  if (enumMatch) {
+    const enumName = enumMatch[1];
+    if (!enumName.startsWith("Enum_")) {
+      errors.push(`Linea ${i + 1}: El enum '${enumName}' no usa prefijo 'Enum_'`);
+    }
+  }
+}
+
+for (const [modelName, info] of Object.entries(models)) {
+  if (!info.hasMap) {
+    errors.push(`Linea ${info.line}: El modelo '${modelName}' no tiene @@map("tbl_*")`);
+  }
+}
+
+if (errors.length > 0) {
+  console.log(`Se encontraron ${errors.length} error(es):\n`);
+  errors.forEach((e) => console.log(`  - ${e}`));
+  process.exit(1);
+}
+
+console.log("Todas las convenciones de schema verificadas correctamente.");

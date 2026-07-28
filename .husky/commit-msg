@@ -1,0 +1,22 @@
+#!/bin/sh
+commit_msg=$(cat "$1")
+
+pattern="^(feat|fix|chore|refactor|docs|test|style|perf|ci|build|revert): "
+
+if ! echo "$commit_msg" | grep -qE "$pattern"; then
+  echo "ERROR: El mensaje de commit debe empezar con un prefijo valido:"
+  echo "  feat:      nueva funcionalidad"
+  echo "  fix:       correccion de bug"
+  echo "  chore:     tareas de mantenimiento"
+  echo "  refactor:  refactorizacion sin cambio de comportamiento"
+  echo "  docs:      cambios de documentacion"
+  echo "  test:      cambios de tests"
+  echo "  style:     cambios de formato"
+  echo "  perf:      mejoras de rendimiento"
+  echo "  ci:        cambios de CI/CD"
+  echo "  build:     cambios de build"
+  echo "  revert:    revertir un commit anterior"
+  echo ""
+  echo "Ejemplo: feat: agregar endpoint de usuarios"
+  exit 1
+fi

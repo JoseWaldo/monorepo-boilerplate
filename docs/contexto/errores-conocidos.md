@@ -28,3 +28,9 @@
 
 ### CI/CD: Secretos requeridos
 - El job `deploy-prod` y `deploy-dev` esperan los siguientes secretos en GitHub Actions: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_APP_USER`, `POSTGRES_APP_PASSWORD`, `POSTGRES_MIGRATION_USER`, `POSTGRES_MIGRATION_PASSWORD`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `ENCRYPTION_KEY`, `VITE_API_URL`. Si alguno falta, el deploy falla.
+
+### Rate limiting
+- Las rutas de auth (`/api/v1/auth/*`) tienen rate limit de 30 requests por minuto por IP.
+- Si se excede el limite, el backend responde con 429 y el mensaje "Demasiadas solicitudes".
+- En desarrollo local, todas las requests vienen de `127.0.0.1`, por lo que el limite se comparte entre todas las pestañas/navegadores.
+- Para ajustar el limite, modificar los parametros en `app.ts`: `rateLimitMiddleware({ windowMs, max })`.

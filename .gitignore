@@ -14,5 +14,8 @@ bun.lockb
 # Turbo
 .turbo
 
+# Tests
+coverage/
+
 # Generated files
 .impeccable/

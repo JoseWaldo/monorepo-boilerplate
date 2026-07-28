@@ -112,9 +112,9 @@ El entrypoint del backend (`entrypoint.sh`) ejecuta `prisma migrate deploy` con 
 
 ## Lo que NO existe (por defecto)
 
-- **Tests automatizados.** No hay framework ni convencion definida.
-- **Monitoreo / observabilidad.** Solo endpoint basico `/api/v1/health`.
-- **Rate limiting.** No implementado.
+- ~~Tests automatizados.~~ Implementado con Vitest (ver [TESTING.md](../../TESTING.md)).
+- ~~Rate limiting.~~ Implementado en rutas de auth (ver `shared/middlewares/rate-limit.middleware.ts`).
+- **Monitoreo / observabilidad.** Solo endpoint basico `/api/v1/health`. Logger estructurado con Pino.
 - **Cache de servidor.** Solo cache en cliente via TanStack Query.
 - **WebSockets.** Comunicacion 100% REST.
 - **Jobs programados.** No hay cron jobs.
