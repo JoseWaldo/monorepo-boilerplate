@@ -5,12 +5,13 @@
 ```
 1. git checkout -b <rama> desde main o dev
 2. bun install           # en raiz (si hay dependencias nuevas)
-3. bun run dev           # levanta ambos apps con Turborepo
-4. Editar codigo
-5. bun run lint          # verificar que pasa (oxlint + tsc --noEmit)
-6. bun run build         # verificar build de ambos apps
-7. git commit
-8. git push
+3. bun run generate       # en apps/backend (si cambiaste schema.prisma)
+4. bun run dev           # levanta ambos apps con Turborepo
+5. Editar codigo
+6. bun run lint          # verificar que pasa (oxlint + tsc --noEmit)
+7. bun run build         # verificar build de ambos apps
+8. git commit
+9. git push
 ```
 
 ## Donde corre cada cosa en desarrollo local
@@ -60,3 +61,40 @@ El entrypoint del backend (`entrypoint.sh`) ejecuta `prisma migrate deploy` al i
 cd apps/backend
 bun run db:migrate    # crea migracion desde cambios en schema.prisma
 ```
+
+### Seeds
+
+El proyecto tiene un sistema de seeds bajo `prisma/seed/` con dos categorias: stored procedures (`stored-procedures/`) y datos de tablas (`tables/`).
+
+**Estructura de un seeder:**
+
+```
+prisma/seed/
+├── index.ts               # Punto de entrada, parsea flags CLI
+├── prisma.ts              # Instancia de PrismaClient para seeds
+├── stored-procedures/
+│   ├── index.ts           # SP_SEEDERS map (registra todos los SPs)
+│   ├── sp_list_tbl_users.ts
+│   └── sp_get_tbl_user_by_email.ts
+└── tables/
+    ├── index.ts           # TABLE_SEEDERS map (registra todas las tablas)
+    └── tbl_user.ts        # Seed de datos para tbl_user
+```
+
+**Ejecutar seeds:**
+
+```bash
+cd apps/backend
+bun run db:seed                              # ejecuta todo (SPs + tablas)
+bun run db:seed -- --all-sps                 # solo stored procedures
+bun run db:seed -- --all-tables              # solo datos de tablas
+bun run db:seed -- --sps=users               # SPs especificos (separados por coma)
+bun run db:seed -- --tables=users            # tablas especificas
+```
+
+**Agregar un nuevo seeder:**
+
+1. Crear archivo en `stored-procedures/` o `tables/`.
+2. Exportar funcion asincrona que reciba `PrismaClient`.
+3. Registrar la funcion en `SP_SEEDERS` o `TABLE_SEEDERS` del `index.ts` correspondiente.
+4. La clave del map es el nombre que se usa en los flags `--sps=` y `--tables=`.

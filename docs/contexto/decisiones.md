@@ -1,10 +1,10 @@
 # Decisiones Tecnicas — Boilerplate
 
-## Clean Architecture en backend
+## Patron modules/ por feature en backend
 
-**Por que:** Separacion estricta de responsabilidades. Los use cases no conocen Prisma ni Hono. Si se cambia el ORM o el framework HTTP, solo cambia la capa de infraestructura.
+**Por que:** Organizacion simple y pragmatica. Cada feature (auth, health) vive en su propio modulo autocontenido con sus rutas y middlewares. Facil de navegar y escalar sin sobre-ingenieria. Lo compartido va en `shared/`.
 
-**Descartado:** Arquitectura plana (todo en un solo archivo/controlador).
+**Descartado:** Clean Architecture (demasiadas capas y abstraccion innecesaria para un proyecto de este tamano). Arquitectura plana (dificil de escalar con multiples features).
 
 ## Monorepo con Turborepo + Bun workspaces
 

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "docs/contexto/arquitectura.md",
+    "docs/contexto/convenciones.md",
+    "docs/contexto/decisiones.md",
+    "docs/contexto/errores-conocidos.md",
+    "docs/contexto/flujo-de-trabajo.md",
+    "docs/contexto/glosario.md",
+    "DESIGN.md",
+    "CONTEXT.md"
+  ]
+}

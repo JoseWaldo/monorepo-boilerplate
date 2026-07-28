@@ -28,20 +28,25 @@ Cada feature bajo `src/features/<nombre>/` sigue este patron:
 
 Las paginas (rutas) van en `src/routes/` y componen los features, no al reves.
 
-## Backend: Clean Architecture
+## Backend: patron modules/ por feature
 
 ```
-domain/entities/     → Interfaces de entidad (solo datos, sin logica)
-domain/repositories/ → Interfaces de repositorio (contratos)
-application/dtos/     → Zod schemas de entrada/salida
-application/use-cases/→ Un archivo por caso de uso, clase con metodo execute()
-infrastructure/repositories/ → Implementaciones Prisma de los repositorios
-presentation/routes/  → Definicion de endpoints Hono
+config/              → auth.ts (cliente Better Auth), db.ts (Prisma client), env.ts (validacion Zod)
+modules/<feature>/   → Un modulo por feature, autocontenido
+  ├── <feature>.routes.ts     → Definicion de endpoints Hono
+  └── <feature>.middleware.ts → Middlewares especificos (auth, validacion)
+shared/              → Codigo compartido entre modulos
+  ├── email/         → Servicios de envio de correo
+  ├── errors/        → Clases de error personalizadas
+  ├── middlewares/   → Middlewares globales (error handling)
+  ├── types/         → Tipos TypeScript compartidos
+  └── utils/         → Utilidades (encryption AES-256-GCM)
 ```
 
-- Los use cases reciben repositorios por inyeccion en constructor.
-- Los DTOs validan con Zod en los use cases, no en los controllers.
-- Los controllers solo parsean request y llaman al use case.
+- Cada feature se registra en `app.ts` con `app.route("/api/v1", featureRoutes)`.
+- Los servicios compartidos se importan directamente desde `shared/` donde se necesiten.
+- La logica de negocio vive en los route handlers; no hay capa de use cases separada.
+- `config/env.ts` valida todas las variables de entorno con Zod al iniciar.
 
 ## Commits
 
