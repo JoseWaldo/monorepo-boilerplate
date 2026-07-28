@@ -1,4 +1,4 @@
-import type { Context, Next } from "hono";
+import type { Context } from "hono";
 
 import { AppError } from "@/shared/errors";
 import type { ZodError } from "zod";

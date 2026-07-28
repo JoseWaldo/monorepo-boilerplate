@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 
-import { prisma } from "@/db";
+import { prisma } from "@/config/db";
 
 export const auth = betterAuth({
   basePath: "/api/v1/auth",

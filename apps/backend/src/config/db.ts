@@ -1,4 +1,8 @@
-import { PrismaClient } from "@/prisma";
+export { PrismaClient } from "../../prisma/schema/generated/index.js";
+
+export type { Prisma } from "../../prisma/schema/generated/index.js";
+
+import { PrismaClient } from "../../prisma/schema/generated/index.js";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 import { env } from "@/config/env";

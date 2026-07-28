@@ -1,6 +1,6 @@
 import type { Context, Next } from "hono";
 
-import { auth } from "@/infrastructure/auth/better-auth";
+import { auth } from "@/config/auth";
 import { UnauthorizedError } from "@/shared/errors";
 
 export async function authMiddleware(c: Context, next: Next) {
