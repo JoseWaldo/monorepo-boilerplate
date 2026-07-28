@@ -5,8 +5,9 @@
 ```
 1. git checkout -b <rama> desde main o dev
 2. bun install           # en raiz (si hay dependencias nuevas)
-3. bun run generate       # en apps/backend (si cambiaste schema.prisma)
-4. bun run dev           # levanta ambos apps con Turborepo
+3. cp .env.example apps/backend/.env   # si no existe el .env
+4. bun run generate       # en apps/backend (si cambiaste schema.prisma)
+5. bun run dev           # levanta ambos apps con Turborepo
 5. Editar codigo
 6. bun run test          # ejecutar tests
 7. bun run lint          # verificar que pasa (oxlint + tsc --noEmit)

@@ -44,7 +44,7 @@ boilerplate/
 git clone git@github.com:JoseWaldo/monorepo-boilerplate.git
 cd monorepo-boilerplate
 bun install
-cp .env.example .env
+cp .env.example apps/backend/.env
 docker compose up -d    # levanta PostgreSQL
 bun run dev             # levanta frontend + backend
 ```
