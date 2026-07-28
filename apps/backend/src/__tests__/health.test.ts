@@ -1,5 +1,11 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { Hono } from "hono";
+
+vi.mock("@/config/db", () => ({
+  prisma: {
+    $queryRaw: vi.fn().mockResolvedValue([{ 1: 1n }]),
+  },
+}));
 
 import healthRoutes from "@/modules/health/health.routes";
 

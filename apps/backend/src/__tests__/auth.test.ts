@@ -13,6 +13,8 @@ vi.mock("@/config/auth", () => ({
 
 import { auth } from "@/config/auth";
 
+import { errorMiddleware } from "@/shared/middlewares/error.middleware";
+
 describe("Auth Middleware", () => {
   let app: Hono;
 
@@ -20,6 +22,7 @@ describe("Auth Middleware", () => {
     vi.clearAllMocks();
 
     app = new Hono();
+    app.onError(errorMiddleware);
     app.get("/protected", authMiddleware, (c) => {
       return c.json({ user: c.get("user") });
     });

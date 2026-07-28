@@ -16,7 +16,7 @@ describe("Button", () => {
 
     expect(button).toBeDisabled();
     expect(button).toHaveAttribute("aria-busy", "true");
-    expect(screen.getByText("Cargando")).toBeInTheDocument();
+    expect(button).toHaveTextContent("Cargando");
   });
 
   it("debe llamar onClick al hacer clic", async () => {
