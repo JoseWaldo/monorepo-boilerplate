@@ -3,12 +3,13 @@ import { format, getDaysInMonth, getDay, startOfMonth } from "date-fns";
 import { TZDate } from "@date-fns/tz";
 import { Calendar, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { COLOMBIA_TZ, parseDateCol, todayCol, formatDateCol } from "@/lib/date-utils";
+import { TIMEZONE, parseDate, today, formatDate } from "@/lib/date-utils";
 
 interface DateInputProps {
   value?: string;
   onChange?: (value: string) => void;
   className?: string;
+  "aria-label"?: string;
 }
 
 const DAY_NAMES = ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sa"];
@@ -34,20 +35,22 @@ function parseTypedDate(input: string): string | null {
 }
 
 const DateInput = React.forwardRef<HTMLDivElement, DateInputProps>(
-  ({ value, onChange, className }, ref) => {
+  ({ value, onChange, className, ...props }, ref) => {
     const [popoverOpen, setPopoverOpen] = React.useState(false);
     const [typedValue, setTypedValue] = React.useState("");
     const isTyping = typedValue !== "";
     const wrapperRef = React.useRef<HTMLDivElement>(null);
+    const popoverRef = React.useRef<HTMLDivElement>(null);
+    const inputRef = React.useRef<HTMLInputElement>(null);
     const [popupStyle, setPopupStyle] = React.useState<React.CSSProperties>({
       position: "fixed",
       visibility: "hidden",
     });
 
-    const selectedDate = value ? parseDateCol(value) : null;
+    const selectedDate = value ? parseDate(value) : null;
 
     const [viewDate, setViewDate] = React.useState(() =>
-      selectedDate ?? TZDate.tz(COLOMBIA_TZ)
+      selectedDate ?? TZDate.tz(TIMEZONE)
     );
 
     React.useEffect(() => {
@@ -105,6 +108,12 @@ const DateInput = React.forwardRef<HTMLDivElement, DateInputProps>(
       setPopoverOpen(true);
     }, [computePosition]);
 
+    const handleClose = React.useCallback(() => {
+      setPopoverOpen(false);
+      setTypedValue("");
+      inputRef.current?.focus();
+    }, []);
+
     const handleTypedChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const raw = e.target.value;
       setTypedValue(raw);
@@ -123,21 +132,20 @@ const DateInput = React.forwardRef<HTMLDivElement, DateInputProps>(
     };
 
     const selectDay = (day: number) => {
-      const d = TZDate.tz(COLOMBIA_TZ, viewDate.getFullYear(), viewDate.getMonth(), day);
+      const d = TZDate.tz(TIMEZONE, viewDate.getFullYear(), viewDate.getMonth(), day);
       const iso = format(d, "yyyy-MM-dd");
       onChange?.(iso);
-      setPopoverOpen(false);
-      setTypedValue("");
+      handleClose();
     };
 
     const goMonth = (delta: number) => {
-      const d = new TZDate(viewDate, COLOMBIA_TZ);
+      const d = new TZDate(viewDate, TIMEZONE);
       d.setMonth(viewDate.getMonth() + delta);
       setViewDate(d);
     };
 
     const goYear = (delta: number) => {
-      const d = new TZDate(viewDate, COLOMBIA_TZ);
+      const d = new TZDate(viewDate, TIMEZONE);
       d.setFullYear(viewDate.getFullYear() + delta);
       setViewDate(d);
     };
@@ -148,14 +156,46 @@ const DateInput = React.forwardRef<HTMLDivElement, DateInputProps>(
     const displayValue = isTyping
       ? typedValue
       : selectedDate
-        ? formatDateCol(selectedDate, "dd MMM yyyy")
+        ? formatDate(selectedDate, "dd MMM yyyy")
         : "";
+
+    React.useEffect(() => {
+      if (popoverOpen) {
+        const handleKeyDown = (e: KeyboardEvent) => {
+          if (e.key === "Escape") {
+            handleClose();
+          }
+          if (e.key === "Tab" && popoverRef.current) {
+            const focusable = popoverRef.current.querySelectorAll<HTMLElement>(
+              'button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            );
+            if (focusable.length === 0) return;
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (e.shiftKey) {
+              if (document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+              }
+            } else {
+              if (document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+              }
+            }
+          }
+        };
+        document.addEventListener("keydown", handleKeyDown);
+        return () => document.removeEventListener("keydown", handleKeyDown);
+      }
+    }, [popoverOpen, handleClose]);
 
     return (
       <div ref={ref} className={cn("relative", className)}>
         <div ref={wrapperRef} className="relative">
-          <Calendar className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+          <Calendar className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground pointer-events-none" aria-hidden="true" />
           <input
+            ref={inputRef}
             type="text"
             className="flex h-9 w-full rounded-md border border-input/50 bg-transparent pl-8 pr-3 py-1 text-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
             placeholder="dd/mm/aaaa"
@@ -163,14 +203,26 @@ const DateInput = React.forwardRef<HTMLDivElement, DateInputProps>(
             onChange={handleTypedChange}
             onBlur={handleTypedBlur}
             onFocus={handleOpen}
+            role="combobox"
+            aria-expanded={popoverOpen}
+            aria-haspopup="dialog"
+            {...props}
           />
         </div>
 
         {popoverOpen && (
           <>
-            <div className="fixed inset-0 z-[55]" onClick={() => setPopoverOpen(false)} />
             <div
+              className="fixed inset-0 z-[55]"
+              role="presentation"
+              onClick={handleClose}
+            />
+            <div
+              ref={popoverRef}
               style={popupStyle}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Seleccionar fecha"
               className="rounded-lg border border-border/30 bg-card p-3 shadow-lg"
             >
               <div className="mb-2 flex items-center justify-between">
@@ -178,78 +230,91 @@ const DateInput = React.forwardRef<HTMLDivElement, DateInputProps>(
                   <button
                     type="button"
                     onClick={() => goYear(-1)}
+                    aria-label="Ano anterior"
                     className="flex h-6 w-6 items-center justify-center rounded-md hover:bg-accent cursor-pointer"
                   >
-                    <ChevronsLeft className="h-3.5 w-3.5" />
+                    <ChevronsLeft className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     onClick={() => goMonth(-1)}
+                    aria-label="Mes anterior"
                     className="flex h-6 w-6 items-center justify-center rounded-md hover:bg-accent cursor-pointer"
                   >
-                    <ChevronLeft className="h-3.5 w-3.5" />
+                    <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
-                <span className="text-sm font-medium">
+                <span className="text-sm font-medium" aria-live="polite">
                   {MONTH_NAMES[viewDate.getMonth()]} {viewDate.getFullYear()}
                 </span>
                 <div className="flex items-center gap-0.5">
                   <button
                     type="button"
                     onClick={() => goMonth(1)}
+                    aria-label="Mes siguiente"
                     className="flex h-6 w-6 items-center justify-center rounded-md hover:bg-accent cursor-pointer"
                   >
-                    <ChevronRight className="h-3.5 w-3.5" />
+                    <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     onClick={() => goYear(1)}
+                    aria-label="Ano siguiente"
                     className="flex h-6 w-6 items-center justify-center rounded-md hover:bg-accent cursor-pointer"
                   >
-                    <ChevronsRight className="h-3.5 w-3.5" />
+                    <ChevronsRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
               </div>
 
-              <div className="grid grid-cols-7 gap-0.5 mb-1">
-                {DAY_NAMES.map((name) => (
-                  <div key={name} className="flex h-7 items-center justify-center text-xs text-muted-foreground">
-                    {name}
-                  </div>
-                ))}
-              </div>
-
-              <div className="grid grid-cols-7 gap-0.5">
-                {Array.from({ length: firstDayOfWeek }).map((_, i) => (
-                  <div key={`empty-${i}`} />
-                ))}
-                {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((day) => {
-                  const date = TZDate.tz(COLOMBIA_TZ, viewDate.getFullYear(), viewDate.getMonth(), day);
-                  const isSelected =
-                    selectedDate &&
-                    selectedDate.getFullYear() === date.getFullYear() &&
-                    selectedDate.getMonth() === date.getMonth() &&
-                    selectedDate.getDate() === date.getDate();
-                  const isToday = todayCol() === format(date, "yyyy-MM-dd");
-
-                  return (
-                    <button
-                      key={day}
-                      type="button"
-                      onClick={() => selectDay(day)}
-                      className={cn(
-                        "flex h-7 w-7 items-center justify-center rounded-md text-xs transition-colors cursor-pointer",
-                        isSelected
-                          ? "bg-primary text-primary-foreground"
-                          : isToday
-                            ? "bg-accent text-accent-foreground font-medium"
-                            : "hover:bg-accent text-foreground"
-                      )}
+              <div role="grid" aria-label="Calendario">
+                <div role="row" className="grid grid-cols-7 gap-0.5 mb-1">
+                  {DAY_NAMES.map((name) => (
+                    <div
+                      key={name}
+                      role="columnheader"
+                      className="flex h-7 items-center justify-center text-xs text-muted-foreground"
                     >
-                      {day}
-                    </button>
-                  );
-                })}
+                      {name}
+                    </div>
+                  ))}
+                </div>
+
+                <div role="row" className="grid grid-cols-7 gap-0.5">
+                  {Array.from({ length: firstDayOfWeek }).map((_, i) => (
+                    <div key={`empty-${i}`} role="gridcell" aria-hidden="true" />
+                  ))}
+                  {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((day) => {
+                    const date = TZDate.tz(TIMEZONE, viewDate.getFullYear(), viewDate.getMonth(), day);
+                    const isSelected =
+                      selectedDate &&
+                      selectedDate.getFullYear() === date.getFullYear() &&
+                      selectedDate.getMonth() === date.getMonth() &&
+                      selectedDate.getDate() === date.getDate();
+                    const isTodayDate = today() === format(date, "yyyy-MM-dd");
+
+                    return (
+                      <button
+                        key={day}
+                        type="button"
+                        role="gridcell"
+                        onClick={() => selectDay(day)}
+                        aria-selected={isSelected}
+                        aria-label={`${day} de ${MONTH_NAMES[viewDate.getMonth()]} de ${viewDate.getFullYear()}`}
+                        className={cn(
+                          "flex h-7 w-7 items-center justify-center rounded-md text-xs transition-colors cursor-pointer",
+                          isSelected
+                            ? "bg-primary text-primary-foreground"
+                            : isTodayDate
+                              ? "bg-accent text-accent-foreground font-medium"
+                              : "hover:bg-accent text-foreground"
+                        )}
+                      >
+                        {day}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </>

@@ -9,6 +9,7 @@ interface TooltipProps {
 export function Tooltip({ content, children }: TooltipProps) {
   const [visible, setVisible] = React.useState(false);
   const timeoutRef = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+  const tooltipId = React.useId();
 
   const show = () => {
     timeoutRef.current = setTimeout(() => setVisible(true), 200);
@@ -26,13 +27,19 @@ export function Tooltip({ content, children }: TooltipProps) {
   return (
     <div
       className="relative"
+      aria-describedby={visible ? tooltipId : undefined}
+      tabIndex={0}
       onMouseEnter={show}
       onMouseLeave={hide}
       onFocus={show}
       onBlur={hide}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") hide();
+      }}
     >
       {children}
       <div
+        id={tooltipId}
         role="tooltip"
         className={cn(
           "pointer-events-none absolute left-full top-1/2 z-50 ml-2 -translate-y-1/2 transition-all duration-200",
