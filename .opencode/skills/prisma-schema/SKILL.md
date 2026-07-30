@@ -16,8 +16,18 @@ Verificacion de convenciones de schema de Prisma para el proyecto Boilerplate.
 
 ### Enums
 
-- Los enums de Prisma deben tener prefijo `Enum_` seguido de PascalCase.
-- Los valores de enum deben ser SCREAMING_SNAKE_CASE.
+- Los enums de Prisma usan PascalCase con `@@map` a `enum_` + lower_snake_case.
+- Cada valor de enum usa PascalCase con `@map` a lower_snake_case.
+
+```prisma
+enum UserStatus {
+  Active    @map("active")
+  Pending   @map("pending")
+  Deleted   @map("deleted")
+
+  @@map("enum_user_status")
+}
+```
 
 ### Stored procedures
 
@@ -49,5 +59,5 @@ El script verifica:
 
 1. Que todas las tablas tengan `@@map("tbl_*")`
 2. Que todas las columnas compuestas tengan `@map("snake_case")`
-3. Que los enums (si existen) tengan prefijo `Enum_`
+3. Que los enums (si existen) tengan `@@map` con prefijo `enum_` y cada valor tenga `@map` a lower_snake_case
 4. Que no haya modelos sin `@@map`

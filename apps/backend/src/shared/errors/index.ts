@@ -1,3 +1,5 @@
+import { ERROR_CODES, DEFAULT_ERROR_MESSAGES } from "@/shared/constants/error-codes.constants";
+
 export class AppError extends Error {
   public readonly statusCode: number;
   public readonly code: string;
@@ -12,30 +14,30 @@ export class AppError extends Error {
 
 export class NotFoundError extends AppError {
   constructor(resource: string) {
-    super(`${resource} not found`, 404, "NOT_FOUND");
+    super(DEFAULT_ERROR_MESSAGES.NOT_FOUND(resource), 404, ERROR_CODES.NOT_FOUND);
   }
 }
 
 export class ValidationError extends AppError {
   constructor(message: string) {
-    super(message, 400, "VALIDATION_ERROR");
+    super(message, 400, ERROR_CODES.VALIDATION_ERROR);
   }
 }
 
 export class UnauthorizedError extends AppError {
-  constructor(message = "Unauthorized") {
-    super(message, 401, "UNAUTHORIZED");
+  constructor(message = DEFAULT_ERROR_MESSAGES.UNAUTHORIZED) {
+    super(message, 401, ERROR_CODES.UNAUTHORIZED);
   }
 }
 
 export class ConflictError extends AppError {
   constructor(message: string) {
-    super(message, 409, "CONFLICT");
+    super(message, 409, ERROR_CODES.CONFLICT);
   }
 }
 
 export class InternalError extends AppError {
-  constructor(message = "Internal server error") {
-    super(message, 500, "INTERNAL_ERROR");
+  constructor(message = DEFAULT_ERROR_MESSAGES.INTERNAL_ERROR) {
+    super(message, 500, ERROR_CODES.INTERNAL_ERROR);
   }
 }

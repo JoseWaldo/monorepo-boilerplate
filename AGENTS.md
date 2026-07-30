@@ -66,14 +66,17 @@ sp_list_tbl_<nombre_tabla>
 
 > **Personalizar por proyecto:** definir las SPs concretas aqui.
 
-Parametros estandar que **todos** los SP reciben:
+Parametros estandar que los SP de listado reciben:
 
-- `p_user_id TEXT` — ID del usuario autenticado
 - `p_search TEXT DEFAULT NULL` — termino de busqueda
 - `p_page INT DEFAULT 1`
 - `p_page_size INT DEFAULT <depende>` — default varia por recurso
 - `p_sort_by TEXT DEFAULT NULL` — columna (whitelist dentro del SP)
 - `p_sort_dir TEXT DEFAULT 'asc'|'desc'` — direccion (whitelist dentro del SP)
+
+Parametros opcionales segun el contexto:
+
+- `p_user_id TEXT` — ID del usuario autenticado (incluir solo si el listado requiere scope por usuario)
 
 Parametros adicionales segun el recurso:
 
@@ -210,9 +213,9 @@ Cada vez que se agregue una funcionalidad o se refactorice codigo, **actualizar 
 
 Para reglas detalladas de modelos, migraciones, naming de tablas/columnas/enums y verificacion automatica, cargar la skill `prisma-schema`. Resumen rapido:
 
-- Tablas → prefijo `tbl_` via `@@map` en schema.prisma
-- Columnas → snake_case via `@map` en campos compuestos
-- Enums → prefijo `Enum_` + PascalCase
+- Tablas → prefijo `tbl_` via `@@map` en schema.prisma. Todo modelo debe tener `@@map`.
+- Columnas → snake_case via `@map` en campos compuestos (multi-word). Las de una sola palabra no requieren `@map`.
+- Enums → `enum_` + lower_snake_case via `@@map` en el enum y `@map` en cada valor. El modelo Prisma usa PascalCase.
 - Stored procedures → prefijo `sp_` + snake_case, creados via SQL raw en migraciones
 - Migraciones → `bun run db:migrate -- --name <nombre>` (desde `apps/backend`). Prisma genera la migracion automaticamente. **Nunca** crear o modificar archivos de migracion manualmente, a menos que el usuario lo pida explicitamente.
 - Tablas maestras → son tablas que almacenan datos de referencia o catalogos (ej. tipos de documento, categorias, estados). Su informacion cambia con poca frecuencia y sirve para estandarizar valores. **Toda tabla maestra debe tener su seed** en `prisma/seed/tables/` (ver [flujo-de-trabajo.md](docs/contexto/flujo-de-trabajo.md#seeds) para el procedimiento).
@@ -222,6 +225,25 @@ Para reglas detalladas de modelos, migraciones, naming de tablas/columnas/enums 
 ---
 
 ## 5. Convenciones de codigo
+
+### Idioma
+
+> **Codigo en ingles, documentacion en español.** Variables, funciones, tipos, tablas y columnas van en ingles. JSDoc, comentarios inline, commits, tests y strings de UI van en español.
+
+### JSDoc
+
+Documentar funciones, clases e interfaces con JSDoc en español:
+
+```typescript
+/**
+ * Obtiene un usuario por su ID.
+ *
+ * @param userId - ID del usuario a buscar.
+ * @returns El usuario encontrado o null si no existe.
+ * @throws {NotFoundError} Si el usuario no existe o esta inactivo.
+ */
+async function getUserById(userId: string): Promise<User | null> {
+```
 
 ### Tablas
 

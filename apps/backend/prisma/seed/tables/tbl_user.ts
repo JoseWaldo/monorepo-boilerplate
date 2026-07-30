@@ -1,6 +1,6 @@
 import type { PrismaClient } from "@prisma/client";
 
-const USUARIOS = [
+const SEED_USERS = [
   { name: "Admin", email: "admin@boilerplate.com" },
   { name: "Usuario Demo", email: "demo@boilerplate.com" },
 ];
@@ -8,21 +8,21 @@ const USUARIOS = [
 export async function seedTblUser(prisma: PrismaClient) {
   console.log("Iniciando seed de usuarios...");
 
-  for (const usuario of USUARIOS) {
+  for (const user of SEED_USERS) {
     const existing = await prisma.user.findFirst({
-      where: { email: usuario.email },
+      where: { email: user.email },
     });
 
     if (existing) {
-      console.log(`  Usuario "${usuario.name}" ya existe, omitiendo...`);
+      console.log(`  Usuario "${user.name}" ya existe, omitiendo...`);
       continue;
     }
 
     await prisma.user.create({
-      data: usuario,
+      data: user,
     });
 
-    console.log(`  Usuario "${usuario.name}" creado.`);
+    console.log(`  Usuario "${user.name}" creado.`);
   }
 
   console.log("Seed de usuarios completado.");

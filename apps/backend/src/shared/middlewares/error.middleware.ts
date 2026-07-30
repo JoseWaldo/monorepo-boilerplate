@@ -1,6 +1,7 @@
 import type { Context } from "hono";
 
 import { AppError } from "@/shared/errors";
+import { ERROR_CODES, DEFAULT_ERROR_MESSAGES } from "@/shared/constants/error-codes.constants";
 import type { ZodError } from "zod";
 
 export async function errorMiddleware(err: Error, c: Context) {
@@ -12,7 +13,7 @@ export async function errorMiddleware(err: Error, c: Context) {
           message: err.message,
         },
       },
-      err.statusCode as 400 | 401 | 404 | 409 | 500
+      err.statusCode as 400 | 401 | 404 | 409 | 500,
     );
   }
 
@@ -21,24 +22,24 @@ export async function errorMiddleware(err: Error, c: Context) {
     return c.json(
       {
         error: {
-          code: "VALIDATION_ERROR",
-          message: "Validation failed",
+          code: ERROR_CODES.VALIDATION_ERROR,
+          message: DEFAULT_ERROR_MESSAGES.VALIDATION_FAILED,
           details: zodError.errors,
         },
       },
-      400
+      400,
     );
   }
 
-  console.error("Unhandled error:", err);
+  console.error("Error no manejado:", err);
 
   return c.json(
     {
       error: {
-        code: "INTERNAL_ERROR",
-        message: "Internal server error",
+        code: ERROR_CODES.INTERNAL_ERROR,
+        message: DEFAULT_ERROR_MESSAGES.INTERNAL_ERROR,
       },
     },
-    500
+    500,
   );
 }

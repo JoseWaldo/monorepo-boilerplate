@@ -1,6 +1,7 @@
 import { Hono, type Context } from "hono";
 
 import { prisma } from "@/config/db";
+import { API_VERSION } from "@/shared/constants/app.constants";
 
 const router = new Hono();
 
@@ -17,7 +18,7 @@ router.get("/", async (c: Context) => {
   return c.json({
     status: "ok",
     timestamp: new Date().toISOString(),
-    version: "1.0.0",
+    version: API_VERSION,
     database: dbStatus,
   });
 });

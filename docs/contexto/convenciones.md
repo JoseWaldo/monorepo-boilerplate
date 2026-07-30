@@ -1,19 +1,89 @@
 # Convenciones — Boilerplate
 
+## Idioma
+
+> **Codigo en ingles, documentacion en español.** Sintaxis, variables, funciones, tipos, tablas y columnas van en ingles. JSDoc, comentarios, commits, tests, docs de agentes y strings de UI van en español.
+
+| Elemento                                | Idioma                          |
+| --------------------------------------- | ------------------------------- |
+| Variables, funciones, tipos, clases     | Ingles                          |
+| Tablas, columnas, SPs, enums (DB)       | Ingles                          |
+| Archivos (TSX, TS)                      | Ingles (kebab-case)             |
+| JSDoc (`/** */`)                        | Español                         |
+| Comentarios inline (`//`)               | Español                         |
+| Strings de UI / errores / aria-labels   | Español                         |
+| Mensajes de commit                      | Español (`feat:`, `fix:`, etc.) |
+| Descripciones de test (`describe`/`it`) | Español                         |
+| Documentacion en `.md`                  | Español                         |
+
 ## Nombrado
 
-| Ambito | Convencion | Ejemplo |
-|--------|-----------|---------|
-| Tablas DB | `tbl_` prefijo, snake_case | `tbl_user`, `tbl_product` |
-| Columnas DB | snake_case | `created_at`, `user_id` |
-| Enums DB | SCREAMING_SNAKE_CASE | `ACTIVE`, `PENDING` |
-| Archivos TSX | kebab-case | `user-form.tsx`, `delete-dialog.tsx` |
-| Componentes React | PascalCase | `UserForm`, `DeleteDialog` |
-| Hooks React | camelCase, prefijo `use` | `useUsers`, `useProducts` |
-| Schemas Zod | camelCase | `userSchema`, `productSchema` |
-| Rutas API | kebab-case, plural | `/api/v1/users`, `/api/v1/products` |
-| Rutas frontend | kebab-case | `/dashboard/users`, `/settings` |
-| Variables/funciones TS | camelCase | `handleSubmit`, `totalPages` |
+### Base de datos
+
+| Elemento         | Regla                                  | Ejemplo                                      |
+| ---------------- | -------------------------------------- | -------------------------------------------- |
+| Tabla            | `tbl_` + singular + snake_case         | `tbl_user`, `tbl_invoice`                    |
+| Columna          | snake_case, `@map` si es multi-word    | `id`, `created_at`→`createdAt`               |
+| Llave primaria   | Siempre `id` (UUID/CUID, tipo `TEXT`)  | `tbl_user.id`                                |
+| Timestamps       | `created_at`, `updated_at`             | —                                            |
+| Enum (tipo)      | `enum_` + lower_snake_case via `@@map` | `enum_user_status`, `enum_invoice_type`      |
+| Enum (valores)   | lower_snake_case via `@map`            | `active`, `pending`, `deleted`               |
+| Stored procedure | `sp_` + verbo + `tbl_` + tabla         | `sp_list_tbl_users`, `sp_get_tbl_user_by_id` |
+| Parametro de SP  | `p_` + snake_case                      | `p_user_id`, `p_sort_by`                     |
+| View             | `vw_` + snake_case                     | `vw_user_summary`                            |
+| Indice           | `ix_` + tabla + `_` + columna          | `ix_tbl_user_email`                          |
+| Foreign key      | Automatico de Prisma                   | —                                            |
+| Trigger          | `trg_` + tabla + `_` + accion          | `trg_tbl_user_set_updated_at`                |
+
+### Prisma (mapeo schema → DB)
+
+| Prisma schema                                                             | DB real                                 |
+| ------------------------------------------------------------------------- | --------------------------------------- |
+| `model User { ... @@map("tbl_user") }`                                    | `tbl_user`                              |
+| `emailVerified DateTime @map("email_verified")`                           | `email_verified`                        |
+| `enum UserStatus { Active @map("active") ... @@map("enum_user_status") }` | `enum_user_status` con valor `'active'` |
+
+- Todo modelo tiene `@@map` a `tbl_` + snake_case.
+- Toda columna multi-word tiene `@map` a snake_case.
+- Todo enum tiene `@@map` a `enum_` + lower_snake_case. Cada valor tiene `@map` a lower_snake_case.
+
+### TypeScript / React
+
+| Elemento         | Regla                                     | Ejemplo                                |
+| ---------------- | ----------------------------------------- | -------------------------------------- |
+| Variable         | camelCase                                 | `const userEmail = ...`                |
+| Funcion          | camelCase                                 | `function getUserById()`               |
+| Tipo / Interfaz  | PascalCase                                | `interface PaginatedResult<T>`         |
+| Clase            | PascalCase                                | `class NotFoundError extends Error`    |
+| Constante global | UPPER_SNAKE_CASE                          | `const MAX_PAGE_SIZE = 100`            |
+| Enum TS          | PascalCase                                | `enum UserStatus { ... }`              |
+| Archivo          | kebab-case                                | `user-form.tsx`, `error.middleware.ts` |
+| Componente React | PascalCase (nombre), kebab-case (archivo) | `UserForm` → `user-form.tsx`           |
+| Hook React       | camelCase, prefijo `use`                  | `useUsers()`, `useAuth()`              |
+| Schema Zod       | camelCase                                 | `userSchema`, `loginInputSchema`       |
+
+### Rutas
+
+| Ambito          | Regla                          | Ejemplo                                      |
+| --------------- | ------------------------------ | -------------------------------------------- |
+| API (backend)   | kebab-case, plural, versionado | `GET /api/v1/users`, `POST /api/v1/products` |
+| API path params | Singular descriptivo           | `/api/v1/users/:userId` (no `/:id`)          |
+| Frontend (URL)  | kebab-case, singular           | `/dashboard/user`, `/settings/profile`       |
+
+### JSDoc (español)
+
+```typescript
+/**
+ * Obtiene un usuario por su ID.
+ *
+ * @param userId - ID del usuario a buscar.
+ * @returns El usuario encontrado o null si no existe.
+ * @throws {NotFoundError} Si el usuario no existe o esta inactivo.
+ */
+async function getUserById(userId: string): Promise<User | null> {
+  // ...
+}
+```
 
 ## Estructura de features (frontend)
 

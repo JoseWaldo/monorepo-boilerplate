@@ -1,4 +1,5 @@
 import type { Context, Next } from "hono";
+import { DEFAULT_WINDOW_MS, DEFAULT_MAX_REQUESTS } from "@/shared/constants/rate-limit.constants";
 
 interface RateLimitEntry {
   count: number;
@@ -7,13 +8,7 @@ interface RateLimitEntry {
 
 const store = new Map<string, RateLimitEntry>();
 
-const DEFAULT_WINDOW_MS = 60_000;
-const DEFAULT_MAX_REQUESTS = 100;
-
-export function rateLimitMiddleware(options?: {
-  windowMs?: number;
-  max?: number;
-}) {
+export function rateLimitMiddleware(options?: { windowMs?: number; max?: number }) {
   const windowMs = options?.windowMs ?? DEFAULT_WINDOW_MS;
   const max = options?.max ?? DEFAULT_MAX_REQUESTS;
 

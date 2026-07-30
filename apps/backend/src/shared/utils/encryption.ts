@@ -1,9 +1,6 @@
 import crypto from "node:crypto";
 import { env } from "@/config/env";
-
-const ALGORITHM = "aes-256-gcm";
-const IV_LENGTH = 12;
-const AUTH_TAG_LENGTH = 16;
+import { ALGORITHM, IV_LENGTH, AUTH_TAG_LENGTH } from "@/shared/constants/crypto.constants";
 
 function getKey(): Buffer {
   return crypto.createHash("sha256").update(env.ENCRYPTION_KEY).digest();
@@ -35,7 +32,7 @@ export function decrypt(encoded: string): string {
   return decrypted.toString("utf8");
 }
 
-export function extractLastFour(numero: string): string {
-  const cleaned = numero.replace(/[\s-]/g, "");
+export function extractLastFour(value: string): string {
+  const cleaned = value.replace(/[\s-]/g, "");
   return cleaned.slice(-4) || cleaned;
 }

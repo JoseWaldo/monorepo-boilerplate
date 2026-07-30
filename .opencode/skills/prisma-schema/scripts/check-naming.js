@@ -15,6 +15,11 @@ const errors = [];
 const models = {};
 let currentModel = null;
 let currentModelLines = [];
+let currentEnum = null;
+
+function isLowerSnakeCase(name) {
+  return /^[a-z][a-z0-9]*(_[a-z][a-z0-9]*)*$/.test(name);
+}
 
 function isCompoundName(name) {
   return name.includes("_") || /[A-Z]/.test(name) && /[a-z]/.test(name) && name !== name.toUpperCase();
@@ -63,9 +68,39 @@ for (let i = 0; i < lines.length; i++) {
 
   const enumMatch = line.match(/^enum\s+(\w+)/);
   if (enumMatch) {
-    const enumName = enumMatch[1];
-    if (!enumName.startsWith("Enum_")) {
-      errors.push(`Linea ${i + 1}: El enum '${enumName}' no usa prefijo 'Enum_'`);
+    currentEnum = { name: enumMatch[1], line: i + 1, hasMap: false, values: [] };
+    continue;
+  }
+
+  if (currentEnum) {
+    const mapMatch = line.match(/^\s*@@map\("(\w+)"\)/);
+    if (mapMatch) {
+      currentEnum.hasMap = true;
+      const dbName = mapMatch[1];
+      if (!dbName.startsWith("enum_") || !isLowerSnakeCase(dbName.replace(/^enum_/, ""))) {
+        errors.push(`Linea ${i + 1}: El enum '${currentEnum.name}' tiene @@map("${dbName}") pero debe ser "enum_" + lower_snake_case`);
+      }
+    }
+
+    const valueMapMatch = line.match(/@map\("(\w+)"\)/);
+    const valueNameMatch = line.match(/^\s*(\w+)\s/);
+    if (valueNameMatch && !line.includes("@@") && line !== "}") {
+      const valueName = valueNameMatch[1];
+      if (valueMapMatch) {
+        const mappedValue = valueMapMatch[1];
+        if (!isLowerSnakeCase(mappedValue)) {
+          errors.push(`Linea ${i + 1}: El valor '${valueName}' del enum '${currentEnum.name}' tiene @map("${mappedValue}") pero no es lower_snake_case`);
+        }
+      } else {
+        errors.push(`Linea ${i + 1}: El valor '${valueName}' del enum '${currentEnum.name}' no tiene @map("lower_snake_case")`);
+      }
+    }
+
+    if (line === "}" || (line.startsWith("}") && lines[i + 1] && !lines[i + 1].trim().startsWith("model"))) {
+      if (!currentEnum.hasMap) {
+        errors.push(`Linea ${currentEnum.line}: El enum '${currentEnum.name}' no tiene @@map("enum_*")`);
+      }
+      currentEnum = null;
     }
   }
 }

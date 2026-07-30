@@ -20,10 +20,10 @@ export async function httpLoggerMiddleware(c: Context, next: Next) {
   };
 
   if (status >= 500) {
-    logger.error(logData, "request completed with error");
+    logger.error(logData, "solicitud completada con error");
   } else if (status >= 400) {
-    logger.warn(logData, "request completed with client error");
+    logger.warn(logData, "solicitud completada con error de cliente");
   } else {
-    logger.info(logData, "request completed");
+    logger.info(logData, "solicitud completada");
   }
 }

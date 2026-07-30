@@ -2,7 +2,7 @@ import { env } from "@/config/env";
 
 export async function apiClient<T = unknown>(
   endpoint: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
 ): Promise<T> {
   const headers: HeadersInit = {
     "Content-Type": "application/json",
@@ -17,11 +17,9 @@ export async function apiClient<T = unknown>(
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({
-      error: { code: "UNKNOWN", message: "Something went wrong" },
+      error: { code: "UNKNOWN", message: "Algo salio mal" },
     }));
-    throw new Error(
-      error?.error?.message ?? `Request failed with status ${response.status}`
-    );
+    throw new Error(error?.error?.message ?? `Solicitud fallida con estado ${response.status}`);
   }
 
   return response.json();

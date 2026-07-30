@@ -4,6 +4,7 @@ import { TZDate } from "@date-fns/tz";
 import { Calendar, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TIMEZONE, parseDate, today, formatDate } from "@/lib/date-utils";
+import { DAY_NAMES, MONTH_NAMES } from "@/constants/date";
 
 interface DateInputProps {
   value?: string;
@@ -11,12 +12,6 @@ interface DateInputProps {
   className?: string;
   "aria-label"?: string;
 }
-
-const DAY_NAMES = ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sa"];
-const MONTH_NAMES = [
-  "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-  "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
-];
 
 function parseTypedDate(input: string): string | null {
   const cleaned = input.trim().replace(/[\/\-\.]/g, "/");
@@ -49,9 +44,7 @@ const DateInput = React.forwardRef<HTMLDivElement, DateInputProps>(
 
     const selectedDate = value ? parseDate(value) : null;
 
-    const [viewDate, setViewDate] = React.useState(() =>
-      selectedDate ?? TZDate.tz(TIMEZONE)
-    );
+    const [viewDate, setViewDate] = React.useState(() => selectedDate ?? TZDate.tz(TIMEZONE));
 
     React.useEffect(() => {
       if (selectedDate && !popoverOpen) {
@@ -167,7 +160,7 @@ const DateInput = React.forwardRef<HTMLDivElement, DateInputProps>(
           }
           if (e.key === "Tab" && popoverRef.current) {
             const focusable = popoverRef.current.querySelectorAll<HTMLElement>(
-              'button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+              'button:not([disabled]), [tabindex]:not([tabindex="-1"])',
             );
             if (focusable.length === 0) return;
             const first = focusable[0];
@@ -193,7 +186,10 @@ const DateInput = React.forwardRef<HTMLDivElement, DateInputProps>(
     return (
       <div ref={ref} className={cn("relative", className)}>
         <div ref={wrapperRef} className="relative">
-          <Calendar className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground pointer-events-none" aria-hidden="true" />
+          <Calendar
+            className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground pointer-events-none"
+            aria-hidden="true"
+          />
           <input
             ref={inputRef}
             type="text"
@@ -212,11 +208,7 @@ const DateInput = React.forwardRef<HTMLDivElement, DateInputProps>(
 
         {popoverOpen && (
           <>
-            <div
-              className="fixed inset-0 z-[55]"
-              role="presentation"
-              onClick={handleClose}
-            />
+            <div className="fixed inset-0 z-[55]" role="presentation" onClick={handleClose} />
             <div
               ref={popoverRef}
               style={popupStyle}
@@ -285,7 +277,12 @@ const DateInput = React.forwardRef<HTMLDivElement, DateInputProps>(
                     <div key={`empty-${i}`} role="gridcell" aria-hidden="true" />
                   ))}
                   {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((day) => {
-                    const date = TZDate.tz(TIMEZONE, viewDate.getFullYear(), viewDate.getMonth(), day);
+                    const date = TZDate.tz(
+                      TIMEZONE,
+                      viewDate.getFullYear(),
+                      viewDate.getMonth(),
+                      day,
+                    );
                     const isSelected =
                       selectedDate &&
                       selectedDate.getFullYear() === date.getFullYear() &&
@@ -307,7 +304,7 @@ const DateInput = React.forwardRef<HTMLDivElement, DateInputProps>(
                             ? "bg-primary text-primary-foreground"
                             : isTodayDate
                               ? "bg-accent text-accent-foreground font-medium"
-                              : "hover:bg-accent text-foreground"
+                              : "hover:bg-accent text-foreground",
                         )}
                       >
                         {day}
@@ -321,7 +318,7 @@ const DateInput = React.forwardRef<HTMLDivElement, DateInputProps>(
         )}
       </div>
     );
-  }
+  },
 );
 DateInput.displayName = "DateInput";
 
