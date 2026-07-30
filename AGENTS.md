@@ -35,14 +35,14 @@ Todo listado del sistema usa stored procedures de PostgreSQL con el siguiente co
 
 ### 1.1 Contrato de request
 
-| Parametro    | Tipo            | Default     | Descripcion                                    |
-|-------------|-----------------|-------------|------------------------------------------------|
-| `page`        | `number`        | `1`         | Pagina actual (minimo 1)                        |
-| `limit`       | `number`        | Varia       | Tamano de pagina (maximo 100, varia por recurso) |
-| `sortBy`      | `string?`       | Depende     | Columna por la que ordenar (whitelist por SP)    |
-| `sortDir`     | `"asc"\|"desc"` | `"desc"`    | Direccion del ordenamiento                       |
-| `search`      | `string?`       | —           | Busqueda por texto (ILIKE sobre columna principal) |
-| `filters.*`   | Varia           | —           | Filtros especificos del recurso                  |
+| Parametro   | Tipo            | Default  | Descripcion                                        |
+| ----------- | --------------- | -------- | -------------------------------------------------- |
+| `page`      | `number`        | `1`      | Pagina actual (minimo 1)                           |
+| `limit`     | `number`        | Varia    | Tamano de pagina (maximo 100, varia por recurso)   |
+| `sortBy`    | `string?`       | Depende  | Columna por la que ordenar (whitelist por SP)      |
+| `sortDir`   | `"asc"\|"desc"` | `"desc"` | Direccion del ordenamiento                         |
+| `search`    | `string?`       | —        | Busqueda por texto (ILIKE sobre columna principal) |
+| `filters.*` | Varia           | —        | Filtros especificos del recurso                    |
 
 ### 1.2 Contrato de response
 
@@ -67,6 +67,7 @@ sp_list_tbl_<nombre_tabla>
 > **Personalizar por proyecto:** definir las SPs concretas aqui.
 
 Parametros estandar que **todos** los SP reciben:
+
 - `p_user_id TEXT` — ID del usuario autenticado
 - `p_search TEXT DEFAULT NULL` — termino de busqueda
 - `p_page INT DEFAULT 1`
@@ -104,6 +105,7 @@ END;
 ```
 
 **Reglas:**
+
 - Nunca interpolar `p_sort_by` directamente en el SQL (riesgo de SQL injection).
 - Siempre usar `CASE WHEN` para mapear la entrada del usuario a una expresion SQL segura.
 - `page_size` maximo capeado en 100 dentro del SP (`IF p_page_size > 100 THEN p_page_size := 100`).
@@ -130,6 +132,7 @@ const result = rows[0]?.sp_list_tbl_{{recurso}};
 ```
 
 **Notas:**
+
 - La funcion PostgreSQL se invoca con `SELECT sp_list_...(...)`.
 - Prisma devuelve un array de 1 fila con una columna nombrada igual que la funcion.
 - El JSONB de PostgreSQL se parsea automaticamente a objeto JS por Prisma.
@@ -180,15 +183,15 @@ const result = rows[0]?.sp_list_tbl_{{recurso}};
 
 > **Personalizar por proyecto:** reemplazar con el stack real del proyecto.
 
-| Capa | Tecnologia |
-|------|-----------|
-| Runtime | `{{RUNTIME}}` |
-| Framework HTTP | `{{FRAMEWORK_HTTP}}` |
-| ORM | `{{ORM}}` |
-| Auth | `{{AUTH}}` |
-| Validacion | `{{VALIDACION}}` |
-| Frontend | `{{FRONTEND_FRAMEWORK}}` |
-| Monorepo | `{{MONOREPO_TOOLS}}` |
+| Capa           | Tecnologia               |
+| -------------- | ------------------------ |
+| Runtime        | `{{RUNTIME}}`            |
+| Framework HTTP | `{{FRAMEWORK_HTTP}}`     |
+| ORM            | `{{ORM}}`                |
+| Auth           | `{{AUTH}}`               |
+| Validacion     | `{{VALIDACION}}`         |
+| Frontend       | `{{FRONTEND_FRAMEWORK}}` |
+| Monorepo       | `{{MONOREPO_TOOLS}}`     |
 
 ---
 
@@ -211,7 +214,8 @@ Para reglas detalladas de modelos, migraciones, naming de tablas/columnas/enums 
 - Columnas → snake_case via `@map` en campos compuestos
 - Enums → prefijo `Enum_` + PascalCase
 - Stored procedures → prefijo `sp_` + snake_case, creados via SQL raw en migraciones
-- Migraciones → `prisma migrate dev --name <nombre>`, nunca `db push`
+- Migraciones → `bun run db:migrate -- --name <nombre>` (desde `apps/backend`). Prisma genera la migracion automaticamente. **Nunca** crear o modificar archivos de migracion manualmente, a menos que el usuario lo pida explicitamente.
+- Tablas maestras → son tablas que almacenan datos de referencia o catalogos (ej. tipos de documento, categorias, estados). Su informacion cambia con poca frecuencia y sirve para estandarizar valores. **Toda tabla maestra debe tener su seed** en `prisma/seed/tables/` (ver [flujo-de-trabajo.md](docs/contexto/flujo-de-trabajo.md#seeds) para el procedimiento).
 - Cliente → importar de `@/prisma`, nunca de `@prisma/client`
 - Verificacion automatica → `node .opencode/skills/prisma-schema/scripts/check-naming.js prisma/schema/schema.prisma`
 
@@ -225,7 +229,7 @@ Todas las tablas usan prefijo `tbl_` via `@@map` en Prisma. Ver skill `prisma-sc
 
 ### Migraciones
 
-- `prisma migrate dev --schema=prisma/schema/schema.prisma` para desarrollo.
+- `bun run db:migrate -- --name <nombre>` (desde `apps/backend`) para desarrollo. Prisma genera la migracion automaticamente. **Nunca** crear o modificar archivos de migracion manualmente, a menos que el usuario lo pida explicitamente.
 - `prisma migrate deploy --schema=prisma/schema/schema.prisma` para produccion.
 - Los SPs y cambios de schema que no puede representar Prisma van en SQL raw en el `migration.sql`.
 
@@ -281,13 +285,12 @@ Toda pagina de listado usa el componente `FilterSheet` (`components/ui/filter-sh
 Sheet lateral que se despliega desde la derecha al hacer clic en el boton "Filtros". Usa `createPortal` para montarse en `document.body`.
 
 **Props compuestas:**
+
 ```tsx
 <FilterSheet open={sheetOpen} onClose={() => setSheetOpen(false)}>
   <FilterSheet.Header onClose={() => setSheetOpen(false)} />
   <FilterSheet.Body>
-    <FilterSheet.Section label="{{SECCION}}">
-      {/* controles */}
-    </FilterSheet.Section>
+    <FilterSheet.Section label="{{SECCION}}">{/* controles */}</FilterSheet.Section>
   </FilterSheet.Body>
   <FilterSheet.Footer>
     <button>Limpiar filtros</button>
@@ -297,6 +300,7 @@ Sheet lateral que se despliega desde la derecha al hacer clic en el boton "Filtr
 ```
 
 **Animacion:**
+
 - Entrada: slide desde la derecha (300ms, cubic-bezier(0.16, 1, 0.3, 1))
 - Salida: slide hacia la derecha (300ms) + fade del backdrop (200ms)
 - Las transiciones se definen con `style={{ transition: "transform 300ms cubic-bezier(0.16, 1, 0.3, 1)" }}` y `style={{ transition: "opacity 200ms ease-out" }}` (NO usar clases de Tailwind para `transition-*` — usar el prop `style` directamente).
@@ -310,7 +314,12 @@ Sheet lateral que se despliega desde la derecha al hacer clic en el boton "Filtr
 ### 7.3 Boton de filtros
 
 ```tsx
-<Button variant="outline" size="icon" onClick={() => setSheetOpen(true)} className="relative shrink-0">
+<Button
+  variant="outline"
+  size="icon"
+  onClick={() => setSheetOpen(true)}
+  className="relative shrink-0"
+>
   <SlidersHorizontal className="h-4 w-4" />
   {activeFilterCount > 0 && (
     <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-medium text-primary-foreground">

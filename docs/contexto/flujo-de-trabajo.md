@@ -25,12 +25,12 @@ Si algun check falla, el commit se cancela. Corregi los errores y volve a commit
 
 ## Donde corre cada cosa en desarrollo local
 
-| Servicio | Comando | Puerto |
-|----------|---------|--------|
-| Frontend | `bun run dev` (vite) | :5173 (Vite default) |
-| Backend | `bun run dev` (bun --watch) | :3000 |
-| PostgreSQL | Docker Compose | :5433 |
-| Todo junto | `docker compose up -d` | frontend :8080, backend :3000, db :5433 |
+| Servicio   | Comando                     | Puerto                                  |
+| ---------- | --------------------------- | --------------------------------------- |
+| Frontend   | `bun run dev` (vite)        | :5173 (Vite default)                    |
+| Backend    | `bun run dev` (bun --watch) | :3000                                   |
+| PostgreSQL | Docker Compose              | :5433                                   |
+| Todo junto | `docker compose up -d`      | frontend :8080, backend :3000, db :5433 |
 
 ## Checklist de "terminado"
 
@@ -67,12 +67,14 @@ docker compose down
 
 ### Migraciones de DB
 
-El entrypoint del backend (`entrypoint.sh`) ejecuta `prisma migrate deploy` al iniciar. Para crear nuevas migraciones:
+El entrypoint del backend (`entrypoint.sh`) ejecuta `prisma migrate deploy` al iniciar. Para crear nuevas migraciones en desarrollo:
 
 ```bash
 cd apps/backend
-bun run db:migrate    # crea migracion desde cambios en schema.prisma
+bun run db:migrate -- --name <nombre_migracion>
 ```
+
+**Nunca** crear o modificar archivos de migracion manualmente. Prisma genera la migracion automaticamente a partir de los cambios en `schema.prisma`. Solo modificar manualmente si el usuario lo pide explicitamente (ej. para agregar SQL raw de SPs).
 
 ### Seeds
 
