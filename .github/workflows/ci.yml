@@ -172,7 +172,7 @@ jobs:
           target: ~/projects/boilerplate/prod/
 
       - name: Deploy
-        uses: appleboy/ssh-action@v1.2.2
+        uses: appleboy/ssh-action@v1.2.5
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
@@ -222,7 +222,7 @@ jobs:
           target: ~/projects/boilerplate/dev/
 
       - name: Deploy
-        uses: appleboy/ssh-action@v1.2.2
+        uses: appleboy/ssh-action@v1.2.5
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
